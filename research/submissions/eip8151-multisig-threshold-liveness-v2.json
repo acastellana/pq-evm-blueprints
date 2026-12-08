@@ -1,0 +1,72 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 k-of-n multisig threshold liveness and Safe ISignatureValidator survival over processMessage 0x01",
+  "claim": "Over ethereum/EthLib@7e6e4b9152 (Hegota >= .hegota), for any multisig threshold k and list of owners (address, message, signerCode, usesEcrecover) whose precompile-0x01 ECRECOVER calls satisfy zero value, non-protocol-verifier target, precompiles enabled, recovered outputSigner = some owner.1, code-hash lookup signerCode, and execution gas >= GAS_ECRECOVER + externalBaseCost, there exists an execution-backed predicate okOf returning true iff processMessage 0x01 recovers owner.1: (1) every owner executes cleanly (error = none) with okOf iff signerCode is empty or a valid EIP-7702 delegation, and empty output when retired; (2) if fewer than k owners remain unmigrated/delegated, fewer than k usesEcrecover checks succeed; (3) any single retired owner bricks n-of-n ECDSA-only signing; and (4) routing all retired owners off ECRECOVER (usesEcrecover = false, e.g. ISignatureValidator) guarantees at least k valid approvals whenever k <= owners.length.",
+  "novelty": "Closes the enrolled milestone ethlib-eip8151-multisig-threshold-liveness-v2 (exact statement_hash d71f2091cc3f6b37447986a78555c805a5c04f3e6f4812b03483962df6f74b43, enrolled in MuncleUscles/pq-evm-blueprints#427 / pnp.fun#220) directly over real EthLib@7e6e4b9152 processMessage (Meter := FrameGasMeter) execution and TransactionState code-hash inspection, with zero custom definitions and zero non-Contribution auxiliary declarations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/427",
+      "relationship": "Enrolled milestone specification ethlib-eip8151-multisig-threshold-liveness-v2 strengthening the retired list-only statement to anchor okOf in processMessage 0x01 execution."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+      "relationship": "Pinned EthLib@pq formalization defining processMessage, runPrecompile, checkSignerCode, Precompiles.Ecrecover.outputSigner, FrameGasMeter, and State.Tracker."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md",
+      "relationship": "EIP-8151 specification defining ECRECOVER silencing for accounts with non-empty non-EIP-7702-delegated code."
+    },
+    {
+      "reference": "https://eips.ethereum.org/EIPS/eip-1271",
+      "relationship": "EIP-1271 standard contract signature verification pattern (ISignatureValidator) modeled by routing off usesEcrecover."
+    }
+  ],
+  "research_direction": "Hegota EIP-8151 k-of-n multisig threshold liveness and EIP-1271 fallback safety over EthLib processMessage",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/427",
+        "title": "Enrolled milestone ethlib-eip8151-multisig-threshold-liveness-v2 (pnp.fun#220)",
+        "authors": [
+          "MuncleUscles maintainers"
+        ],
+        "relationship": "Specified the exact theorem statement and strengthened processMessage 0x01 grounding.",
+        "priority_evidence": "Enrolled on MuncleUscles/pq-evm-blueprints:main in PR #427."
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b9152",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream formalization of processMessage, runPrecompile, checkSignerCode, and State.Tracker lemmas.",
+        "priority_evidence": "Pinned library commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md",
+        "title": "EIP-8151: Modified ECRECOVER Behavior",
+        "authors": [
+          "EIP-8151 authors"
+        ],
+        "relationship": "Normative EIP-8151 silencing rule for retired EOA / contract accounts.",
+        "priority_evidence": "Referenced by EthLib@7e6e4b9152 MessageCall.lean."
+      }
+    ],
+    "discovery_basis": "Formalized ethlib-eip8151-multisig-threshold-liveness-v2 verbatim over ethereum/EthLib@7e6e4b9152 using a processMessage-backed okOf witness, proving exact 0x01 execution outcomes via delta-unfolding (avoiding non-bundle equation lemmas) and combining them with monotone List.countP threshold bounds."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8151-multisig-threshold-liveness-v2.json",
+    "reproduce": "pnp check research/submissions/eip8151-multisig-threshold-liveness-v2.json --lean compiles Contribution.processMessage_multisig_ecrecover_liveness_of_pq_migration under Lean 4.36.0 (--trust=0, standard axioms only) over EthLib@7e6e4b9152 with zero custom definitions across all six Policy v7 checkers."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana, Antigravity room) with an AI research agent constructed and verified the machine-checked proof over pinned EthLib@7e6e4b9152, building on the milestone specification in MuncleUscles/pq-evm-blueprints#427, upstream EthLib lemmas by ethereum/EthLib contributors, and EIP-8151 / EIP-1271 specifications. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Assumes every owner's 0x01 call meets message preconditions, precompiled outputSigner = some owner.1, code-hash lookup, and GAS_ECRECOVER + externalBaseCost budget, and models EIP-1271 fallback generically via usesEcrecover = false rather than verifying a concrete Safe contract bytecode implementation."
+}
