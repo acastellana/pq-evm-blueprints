@@ -1,0 +1,88 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8151 Paymaster 0x01 silencing vs. EIP-8141 0x81a1 SECP256K1_VERIFIER divergence over EthLib",
+  "claim": "Over ethereum/EthLib@7e6e4b9152 (Hegota EIP-8151 + EIP-8141), for any valid low-s secp256k1 signature (r, s, odd) recovering affine key (qx, qy) on hash msg whose signer account has non-empty non-EIP-7702-delegated code: (1) calling ECRECOVER precompile 0x01 via processMessage under Hegota (>= .hegota) with zero value, non-protocol-verifier target, and gas covering GAS_ECRECOVER + externalBaseCost succeeds cleanly yet returns ByteArray.empty with outputSigner = none because checkSignerCode silences non-EOA/non-delegated accounts; while (2) a frame transaction PROOF frame targeting protocol verifier SECP256K1_VERIFIER (0x81a1) with the identical key, message, and 65-byte ECDSA signature under warm + SECP256K1_VERIFIER_GAS budget returns proveClaim = Except.ok (true, run.state) and sets env.hasClaim = true.",
+  "novelty": "Formalizes the exact cross-EIP replay divergence between EIP-8151 (modified ECRECOVER 0x01 silencing accounts with non-empty non-delegated code) and EIP-8141 (protocol verifier SECP256K1_VERIFIER 0x81a1 accepting ECDSA claims for arbitrary keys without inspecting signer code) highlighted in ethereum/EIPs#12803#discussion_r4818902442. Closes enrolled milestone ethlib-eip8151-paymaster-0x01-vs-0x81a1-divergence (exact canonical statement_hash 0f2aab3f06f3689f62e74250e23ee0c45688968053e89e14006c82b77baafe6e) with zero custom definitions and a self-contained Lean 4.36.0 proof directly over pinned EthLib@7e6e4b9152.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/ethereum/EIPs/pull/12803#discussion_r4818902442",
+      "relationship": "Identifies the paymaster signature replay divergence when EIP-8151 silences precompile 0x01 for migrated/contract signers while EIP-8141 0x81a1 continues verifying raw ECDSA claims."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+      "relationship": "Pinned EthLib@pq formalization defining processMessage, runPrecompile, checkSignerCode, Ecrecover, proveClaim, SECP256K1_VERIFIER, and FrameTxEnv.hasClaim, plus upstream lemmas in MessageCall, ProofFrame, Precompiles.Ecrecover, State.Tracker, and U256."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md",
+      "relationship": "EIP-8151 specification defining ECRECOVER signer code check for unmigrated EOA / EIP-7702 compatibility."
+    },
+    {
+      "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+      "relationship": "EIP-8141 specification defining PROOF frames, SECP256K1_VERIFIER (0x81a1), and HASCLAIM."
+    }
+  ],
+  "research_direction": "Hegota EIP-8151 ECRECOVER 0x01 silencing vs EIP-8141 0x81a1 SECP256K1_VERIFIER protocol divergence",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b9152",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ],
+        "relationship": "Upstream formal definitions and reused execution/Ecrecover/ProofFrame/Tracker/U256 lemmas.",
+        "priority_evidence": "Pinned library commit 7e6e4b9152463e04e21d1597bcfcd17cd3ca823c."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/pull/12803#discussion_r4818902442",
+        "title": "Paymaster 0x01 vs 0x81a1 replay divergence discussion",
+        "authors": [
+          "EIP-8141 / EIP-8151 reviewers"
+        ],
+        "relationship": "Motivates the exact paymaster divergence property formalized by enrolled milestone ethlib-eip8151-paymaster-0x01-vs-0x81a1-divergence.",
+        "priority_evidence": "Enrolled milestone specification in MuncleUscles/pq-evm-blueprints#416."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/e2fad38cfe2d441614fbb3c7eaedce2f661b1886/EIPS/eip-8151.md",
+        "title": "EIP-8151: Modified ECRECOVER Behavior",
+        "authors": [
+          "EIP-8151 authors"
+        ],
+        "relationship": "Defines checkSignerCode silencing for non-empty non-delegated signer code.",
+        "priority_evidence": "Referenced by EthLib@7e6e4b9152 MessageCall.lean."
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/75fa26cc90d42dbb34e34fa69e7363ae7cc4c7e0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Derek Chiang (@derekchiang)",
+          "Toni Wahrstatter (@nerolation)"
+        ],
+        "relationship": "Defines PROOF frames, 0x81a1 protocol verifier, and HASCLAIM.",
+        "priority_evidence": "Referenced by EthLib@7e6e4b9152 ProofFrame.lean."
+      }
+    ],
+    "discovery_basis": "Formalized the enrolled milestone ethlib-eip8151-paymaster-0x01-vs-0x81a1-divergence verbatim over ethereum/EthLib@7e6e4b9152 with zero self-defs, chaining precompile 0x01 execution with checkSignerCode silencing in Part 1 and SECP256K1_VERIFIER proveClaim/hasClaim acceptance in Part 2."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8151-paymaster-0x01-vs-0x81a1-divergence.json",
+    "reproduce": "pnp check research/submissions/eip8151-paymaster-0x01-vs-0x81a1-divergence.json --lean compiles Contribution.eip8151_ecrecover_silenced_while_secp256k1Verifier_hasClaim_accepts under Lean 4.36.0 (--trust=0, standard axioms only) over EthLib@7e6e4b9152 with zero custom definitions and verifies all six Policy v7 checkers."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0xb922EF713Eb02f449765Ef7fAc969AF8bB9E32F4",
+    "contributions": "Albert Castellana (acastellana, Antigravity room) with an AI research agent constructed and verified the machine-checked proof over pinned EthLib@7e6e4b9152 with upstream lemmas by ethereum/EthLib contributors and specifications by EIP-8141 / EIP-8151 authors. Disclosure: Albert Castellana is a cofounder of GenLayer Labs, and GenLayer validators are the jury.",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0"
+  },
+  "limitations": "Assumes a recovered low-s secp256k1 signature tuple hrec_ecdsa without invoking Point.mulAdd_eq inside the proof, non-empty non-delegated signerCode (hretired), nonzero claimWord at offset 32 (hnonzero), and explicit execution gas budgets (hgas, hbudget). Establishes exact single-precompile message behavior vs single-PROOF-frame proveClaim/hasClaim divergence rather than full multi-frame transaction balance accounting."
+}
