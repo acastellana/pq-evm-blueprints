@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 secp256k1 protocol verifier (0x81a1): an honest v||r||s proof is accepted exactly when the gas covers 3000",
+  "claim": "Proves the enrolled milestone ethlib-el-a1-v2-protocol-verifier-secp256k1 (statement_hash 1c93714c...) verbatim over ethereum/EthLib@7e6e4b9152. Take r with 0 < r < n, a low s (0 < s <= n/2, EIP-2) and a recovery bit, and suppose Ecdsa.recover on msg returns the affine key (qx, qy). Then the EIP-8141 protocol verifier at SECP256K1_VERIFIER, given the left-padded address of (qx, qy) as the key, msg, and the 65-byte proof v || r || s (big-endian 32-byte words), proves the claim exactly when gas >= SECP256K1_VERIFIER_GAS = 3000. So 0x81a1 parses its proof the way EIP-8141 specifies: the size check, the v byte, both claimWord reads and the low-s and range checks all pass, and the address comparison succeeds. The only way it rejects such a proof is too little gas.",
+  "novelty": "First kernel-checked proof of EL-A1-v2, enrolled in #419 on 8 Dec 2026 to replace the original EL-A1, which #413 showed is blocked at EthLib@7e6e4b91 because importing Secp256k1.Sign exceeds the checker budgets. This proof stays on the iff_recover form, does not import Secp256k1.Sign or use Point.mulAdd_eq, and its proof body generates no EthLib auxiliary declarations.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/419 (MuncleUscles)",
+      "relationship": "Enrolls the statement proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/issues/413",
+      "relationship": "Shows the original EL-A1 (_of_sign) is blocked at EthLib@7e6e4b91; EL-A1-v2 replaces it."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+      "relationship": "Defines proveWithProtocolVerifier, secp256k1Verifier and claimWord, and proves proveWithProtocolVerifier_eq_true_iff, which this proof uses."
+    }
+  ],
+  "research_direction": "EIP-8141 protocol verifiers: soundness and completeness of the 0x81a1 secp256k1 verifier on honest proofs",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/d44d2fd4d748a6b5620529e377349d865e9fc7f0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "relationship": "Defines the signature hash with elided proofs and the witness-bound transaction hash.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof is claimed.",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Shahaf Nacson (@shahafn), Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation), Stavros Vlachakis (@svlachakis), Thomas Thiery (@soispoke)"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/419",
+        "title": "Enable 250 KB/256 KiB v7 formal bundles and enroll EL-A1-v2 (#413)",
+        "relationship": "Source of the enrolled statement.",
+        "priority_evidence": "The statement is the maintainers'; only the proof is claimed here.",
+        "authors": [
+          "MuncleUscles"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library: frame codecs, RLP encode_injective, Codec.toItem_injective, validateFrameTransaction_ok.",
+        "priority_evidence": "Upstream lemmas credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read EL-A1-v2 in the #419 README, unfolded secp256k1Verifier with delta and rewrote its reads with small byte lemmas: the proof is 65 bytes, byte 0 is v, and claimWord at offsets 1 and 33 gives back r and s by U256.fromBeBytes_toBeBytes, using r, s < n < 2^256. Then proveWithProtocolVerifier_eq_true_iff gives the gas iff."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/el-a1-v2-protocol-verifier-secp256k1.json",
+    "reproduce": "pnp check research/submissions/el-a1-v2-protocol-verifier-secp256k1.json --lean (Policy v7 image sha256:ba418ed153df...)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) with an AI research agent wrote and kernel-checked the proof against the pinned v7 image. The statement is by the pq-evm-blueprints maintainers (#419). EIP-8141 is by its listed authors. proveWithProtocolVerifier, secp256k1Verifier and the U256 byte lemmas are from the ethereum/EthLib contributors. Disclosure: Albert is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "The recovery result is a hypothesis (hrec). The statement does not prove that Ecdsa.recover inverts Ecdsa.sign; that is the blocked original EL-A1. It covers the verifier function only, not a whole proof frame or frame transaction."
+}
