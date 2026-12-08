@@ -1,0 +1,90 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 proof-frame elision bridge: the signature hash ignores non-committed proofs, and the tx hash binds them up to Keccak",
+  "claim": "Proves the enrolled milestone ethlib-eip8141-proof-frame-elision-bridge (statement_hash 0c93f55c...) verbatim over ethereum/EthLib@7e6e4b9152. For two statically valid frame transactions that agree on every field and every non-proof frame, and whose proof frames (with proofCommit = false) agree on everything except the proof bytes after the 64-byte claim (same length): (1) both signature hashes are the ones validation returns and they are equal, so a proof can be replaced or re-aggregated (EIP-8288-style stripping) without re-signing; (2) every proof frame resolves to the same key and message; (3) if the two transaction hashes are equal, the transactions are equal or one of three named Keccak-256 collisions occurs: on one proof, on the concatenated proof digests (the witness hash input), or on the typed RLP [sig_hash, witness_hash] envelope.",
+  "novelty": "First kernel-checked proof of this enrolled statement (moved to pq-evm-blueprints in #416 after akrusz showed the verified-ethereum version was out of territory, verified-ethereum#404). It joins EIP-8141's signature-hash elision with its witness-hash binding in one theorem over the pinned EthLib encoder: elision invariance of frameSignatureHash, claim stability, and an exact three-site collision characterisation of frameTransactionHash, using RLP and typed-envelope injectivity and an injectivity lemma for concatenated 32-byte digests.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/416 (MuncleUscles)",
+      "relationship": "Enrolls the statement proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/issues/404 (akrusz)",
+      "relationship": "Raised the elision-bridge milestone's territory problem that led to its move to this track."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/360 (akrusz)",
+      "relationship": "Proves frameTransactionHash binds the whole transaction up to a Keccak collision at one of its hash calls; this bundle adds the elision side and the exact disjunct shape of the enrolled statement, and does not reuse its proof."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/358 (akrusz)",
+      "relationship": "Shows EL-A2's collision disjunct is vacuous; here every collision disjunct names fixed, determined inputs, so none is vacuous."
+    }
+  ],
+  "research_direction": "EIP-8141 / EIP-8288 proof elision: signature-hash invariance under proof replacement and transaction-hash witness binding",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/d44d2fd4d748a6b5620529e377349d865e9fc7f0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "relationship": "Defines the signature hash with elided proofs and the witness-bound transaction hash.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof is claimed.",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Shahaf Nacson (@shahafn), Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation), Stavros Vlachakis (@svlachakis), Thomas Thiery (@soispoke)"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/7188434ff8a816c192663fb8b150ae344ad52fa3/EIPS/eip-8288.md",
+        "title": "EIP-8288: In-mempool signature and proof aggregation",
+        "relationship": "Proof stripping/aggregation whose soundness relies on the elision invariance.",
+        "priority_evidence": "Cited as motivation for proof stripping; no result of it is claimed.",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "Thomas Coratger (@tcoratger)"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/pull/416",
+        "title": "Enroll EIP-8141 elision bridge and 3 EIP-8151 safety milestones",
+        "relationship": "Source of the enrolled statement.",
+        "priority_evidence": "The statement is the maintainers' (from akrusz's verified-ethereum#404 report); the proof is ours.",
+        "authors": [
+          "MuncleUscles",
+          "akrusz"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library: frame codecs, RLP encode_injective, Codec.toItem_injective, validateFrameTransaction_ok.",
+        "priority_evidence": "Upstream lemmas credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Read EthLib's elidedFrameItem, frameSignatureHash, frameWitnessHash and frameTransactionHash (Envelope.lean), then peeled the transaction hash from the outside in: typed envelope, RLP item, witness digest list, per-proof digests."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/eip8141-proof-frame-elision-bridge.json",
+    "reproduce": "pnp check research/submissions/eip8141-proof-frame-elision-bridge.json --lean (Policy v7 image sha256:ba418ed153df...)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) with an AI research agent wrote and kernel-checked the proof against the pinned v7 image. The statement is by the pq-evm-blueprints maintainers (#416) following akrusz's report (verified-ethereum#404); EIP-8141 is by its authors (credited in provenance); the codec and RLP lemmas are by the ethereum/EthLib contributors. Disclosure: Albert is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Requires proofCommit = false on the proof frames that differ, as the enrolled statement does (with proofCommit the signature hash commits to the proof digest, so elision invariance is intentionally lost). The binding half is collision-relative: it names the three Keccak-256 call sites but does not bound collision probability."
+}
