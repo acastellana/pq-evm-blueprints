@@ -1,0 +1,75 @@
+{
+  "schema_version": 3,
+  "problem": "pq-evm-blueprints",
+  "kind": "lemma",
+  "title": "EIP-8141 frameTransactionHash binds the whole frame transaction: equal hashes of two valid transactions mean equal transactions or a Keccak-256 collision",
+  "claim": "Proves the enrolled milestone ethlib-el-a2-frame-tx-hash-injective (statement_hash 260cf7b8...) verbatim over ethereum/EthLib@7e6e4b9152. If two frame transactions pass validateFrameTransaction and have the same frameTransactionHash, they are equal, or two different byte strings have the same Keccak-256 hash. The proof peels the hash from the outside in. The typed RLP envelope [sig_hash, witness_hash] gives equal signature and witness hashes. The signature hash gives an equal elided transaction: every field, every non-proof frame, and for each proof frame its mode, flags, target, limits, value and 64-byte claim. The witness hash gives equal proof digests, so each proof's bytes after the claim are equal. Each step either holds or names a collision. So the EIP-8141 transaction hash is a sound identifier even though the signature hash elides the proofs.",
+  "novelty": "First kernel-checked proof of EL-A2 (enrolled for EthLib#5604). It extends our elision-bridge binding argument (same-skeleton transactions) to two arbitrary valid frame transactions. To do that it inverts elidedFrameItem: an equal elided item forces an equal mode, flags, target, limits, value and claim, and for a non-proof frame the whole frame.",
+  "prior_art": [
+    {
+      "reference": "https://github.com/MuncleUscles/pq-evm-blueprints (README, EL-A2 milestone)",
+      "relationship": "Enrolls the statement proved here."
+    },
+    {
+      "reference": "https://github.com/MuncleUscles/verified-ethereum/pull/358 and /pull/360 (akrusz)",
+      "relationship": "Earlier EIP-8141 hash-binding results over the same encoding."
+    },
+    {
+      "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+      "relationship": "Defines frameTransactionHash, frameSignatureHash and elidedFrameItem, and proves encode_injective, Codec.toItem_injective and validateFrameTransaction_ok, which this proof uses."
+    }
+  ],
+  "research_direction": "EIP-8141 frame transactions: collision-resistance reduction of the transaction hash",
+  "provenance": {
+    "mode": "formalization",
+    "sources": [
+      {
+        "reference": "https://github.com/ethereum/EIPs/blob/d44d2fd4d748a6b5620529e377349d865e9fc7f0/EIPS/eip-8141.md",
+        "title": "EIP-8141: Frame Transaction",
+        "relationship": "Defines the signature hash with elided proofs and the witness-bound transaction hash.",
+        "priority_evidence": "The EIP predates this work; only the machine-checked proof is claimed.",
+        "authors": [
+          "Vitalik Buterin (@vbuterin)",
+          "lightclient (@lightclient)",
+          "Felix Lange (@fjl)",
+          "Yoav Weiss (@yoavw)",
+          "Alex Forshtat (@forshtat)",
+          "Dror Tirosh (@drortirosh)",
+          "Shahaf Nacson (@shahafn), Derek Chiang (@derekchiang)",
+          "Toni Wahrstätter (@nerolation), Stavros Vlachakis (@svlachakis), Thomas Thiery (@soispoke)"
+        ]
+      },
+      {
+        "reference": "https://github.com/MuncleUscles/pq-evm-blueprints/blob/main/README.md",
+        "title": "pq-evm-blueprints README: EL-A2 frameTransactionHash witness-binding injectivity",
+        "relationship": "Source of the enrolled statement.",
+        "priority_evidence": "The statement is the maintainers'; only the proof is claimed here.",
+        "authors": [
+          "MuncleUscles"
+        ]
+      },
+      {
+        "reference": "https://github.com/ethereum/EthLib/tree/7e6e4b9152463e04e21d1597bcfcd17cd3ca823c",
+        "title": "ethereum/EthLib pq branch at 7e6e4b91",
+        "relationship": "Pinned library: frame codecs, RLP encode_injective, Codec.toItem_injective, validateFrameTransaction_ok.",
+        "priority_evidence": "Upstream lemmas credited to the EthLib contributors.",
+        "authors": [
+          "ethereum/EthLib contributors"
+        ]
+      }
+    ],
+    "discovery_basis": "Reused our elision-bridge proof of the tx-hash binding: txHash_parts, digest-concatenation injectivity and per-frame reconstruction. Added sigHash_parts and an inversion lemma for elidedFrameItem, so the frame skeletons come from the signature hash instead of being assumed."
+  },
+  "evidence": {
+    "kind": "formal",
+    "artifact_path": "research/artifacts/el-a2-frame-tx-hash-injective.json",
+    "reproduce": "pnp check research/submissions/el-a2-frame-tx-hash-injective.json --lean (Policy v7 image sha256:ba418ed153df...)."
+  },
+  "dependencies": [],
+  "attribution": {
+    "wallet": "0x495972dba6258A483490F69717a785982b810E3C",
+    "license": "CC0-1.0 OR MIT OR Apache-2.0",
+    "contributions": "Albert Castellana (acastellana) with an AI research agent wrote and kernel-checked the proof against the pinned v7 image. The statement is by the pq-evm-blueprints maintainers. EIP-8141 is by its listed authors. The codec and validation lemmas are from the ethereum/EthLib contributors. Disclosure: Albert is a cofounder of GenLayer Labs, and GenLayer validators are the jury."
+  },
+  "limitations": "Collision resistance of Keccak-256 is not assumed; the conclusion keeps the collision disjunct, as the enrolled statement does. The validity hypotheses are used only to obtain the signature hashes."
+}
